@@ -4,6 +4,8 @@ import org.example.ebankservice.entities.EbankAccount;
 import org.example.ebankservice.feign.CustomerRestClient;
 import org.example.ebankservice.model.Customer;
 import org.example.ebankservice.repository.EbankRepository;
+import org.springframework.ai.mcp.annotation.McpTool;
+import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,15 +26,19 @@ public class EbankService {
         this.ebankRepository = ebankRepository;
         this.customerRestClient =customerRestClient;
     }
+    @McpTool(description = "gel all bank accounts")
     public List<EbankAccount> getAllEbankAccount(){return ebankRepository.findAll();}
 
-    public EbankAccount getEbankById(String id) {
+
+    @McpTool(description = "get bank account by id")
+    public EbankAccount getEbankById(@McpToolParam(description = "the bank account id") String id) {
          EbankAccount ebankAccount=ebankRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("account not found"));
          ebankAccount.setCustomer(customerRestClient.getCustomerById(ebankAccount.getCustomerId()));
          return ebankAccount;
     }
-    public EbankAccount save(EbankAccount ebankAccount){
+    @McpTool(description = "save new bank account")
+    public EbankAccount save(@McpToolParam(description = "the bank account tp save (balance, type, customerId)") EbankAccount ebankAccount){
         try {
             Customer customer= customerRestClient.getCustomerById(ebankAccount.getCustomerId());
             ebankAccount.setId(UUID.randomUUID().toString());
