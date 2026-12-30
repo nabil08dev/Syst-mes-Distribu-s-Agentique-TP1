@@ -6,6 +6,7 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Flux;
 
 @RestController
 public class EbankChatBotController {
@@ -21,5 +22,10 @@ public class EbankChatBotController {
     public String chat(@RequestParam(name = "query", defaultValue = "bonjour") String query,
                        @RequestParam(name = "conversationId", defaultValue = "nabil") String conversationId) {
         return ebankAiAgent.chat(new Prompt(query),conversationId);
+    }
+    @GetMapping("/chatStream")
+    public Flux<String> chatStream(@RequestParam(name = "query", defaultValue = "bonjour") String query,
+                           @RequestParam(name = "conversationId", defaultValue = "nabil") String conversationId) {
+        return ebankAiAgent.chatStream(new Prompt(query),conversationId);
     }
 }
